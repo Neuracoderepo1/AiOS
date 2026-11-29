@@ -61,6 +61,22 @@ chmod 700 "$tmp/fake-bin/psql"
 expect_reject "roundtrip rejects a foreign loopback database without the per-run sentinel" "CI database identity sentinel verification failed: target is not the disposable database for this run" \
   env PATH="$tmp/fake-bin:$PATH" GITHUB_ACTIONS=true RUNNER_ENVIRONMENT=github-hosted CI=true AIOS_CI_DB_SENTINEL=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa AIOS_TEST_DB_URL=postgresql://user:pass@127.0.0.1:5432/postgres AIOS_TEST_DB_DESTRUCTIVE_ACK=I_UNDERSTAND_THIS_SCRIPT_CREATES_AND_DROPS_LOCAL_FIXTURE_DATABASES bash "$root/tests/recovery/postgres_roundtrip.sh"
 
+# The preflight matrix is independently destructive: prove that a foreign loopback
+# target is rejected before its first createdb/dropdb call, not only in roundtrip.
+cat > "$tmp/fake-bin/createdb" <<'CREATEDB'
+#!/usr/bin/env bash
+echo "FAIL: preflight reached createdb before proving disposable database identity" >&2
+exit 97
+CREATEDB
+cat > "$tmp/fake-bin/dropdb" <<'DROPDB'
+#!/usr/bin/env bash
+echo "FAIL: preflight reached dropdb before proving disposable database identity" >&2
+exit 97
+DROPDB
+chmod 700 "$tmp/fake-bin/createdb" "$tmp/fake-bin/dropdb"
+expect_reject "preflight rejects a foreign loopback database before any create/drop without the per-run sentinel" "CI database identity sentinel verification failed: target is not the disposable database for this run" \
+  env PATH="$tmp/fake-bin:$PATH" GITHUB_ACTIONS=true RUNNER_ENVIRONMENT=github-hosted CI=true AIOS_CI_DB_SENTINEL=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa AIOS_TEST_DB_URL=postgresql://user:pass@127.0.0.1:5432/postgres AIOS_TEST_DB_DESTRUCTIVE_ACK=I_UNDERSTAND_THIS_SCRIPT_CREATES_AND_DROPS_LOCAL_FIXTURE_DATABASES bash "$root/tests/recovery/preflight_matrix.sh"
+
 # Standalone validation must reject a changed source inventory before connecting to PostgreSQL.
 manifest_fixture="$tmp/manifest-fixture"
 mkdir -m 700 "$manifest_fixture"
