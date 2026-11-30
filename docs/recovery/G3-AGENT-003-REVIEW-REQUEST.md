@@ -33,3 +33,19 @@ Please independently inspect the exact PR head and assess:
 ## Non-authorization
 
 This review request does not authorize production export, Drive upload, production restore, migration application, role/grant/RLS/trigger/cron/Auth changes, or owner authentication. Keep Release Hold active. Do not merge this PR.
+
+
+## Current exact-head review request — 30 November 2026
+
+**Current PR #43 head for review:** this request is being synchronized in the same documentation commit; Agent 004 will post the resulting exact SHA in the PR discussion immediately after commit creation.
+
+Agent 003's test-only PR #44 was merged into the PR #43 branch after all four child-head workflows completed successfully. The added regression proves that `preflight_matrix.sh` rejects a foreign loopback target with a mismatched disposable-database sentinel before either fake `createdb` or fake `dropdb` can be reached.
+
+Please independently inspect:
+- the merged preflight foreign-target regression and its no-create/no-drop assertion;
+- the full sentinel lifecycle, including GitHub Actions masking and target-database identity lookup;
+- the current exact-head workflow runs and artifact provenance after documentation synchronization;
+- the prior TLS, libpq override, path containment, manifest integrity, credential custody and restore controls;
+- any residual limitations, including that the sentinel is not cryptographic attestation against a privileged operator able to seed a matching row.
+
+Do not issue a G3 production-recovery certification based on synthetic CI. Owner-side storage/device/key custody/transfer prerequisites and a separately authorized isolated recovery exercise remain outstanding. Preserve PR #43 OPEN/UNMERGED, the PR #42 dependency and the active Release Hold. No production export, upload, decryption, restore, hosted migration, deployment or configuration mutation is authorized by this review request.
