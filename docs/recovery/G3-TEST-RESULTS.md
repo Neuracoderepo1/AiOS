@@ -215,3 +215,20 @@ This narrows the execution surface to the hosted Actions workflow, but the suffi
 **Agent 003 fresh exact-head review:** REQUESTED for `8407471ca0d084852f2515f6640cbf6cb7d9f1c9`; written disposition pending.
 
 PR #43 remains OPEN/UNMERGED and stacked on PR #42. Release Hold remains active. Production export, transfer, decryption, restore, hosted migration, deployment and production configuration mutation remain **NOT AUTHORIZED / NOT STARTED**. Synthetic CI success is not production recovery certification.
+
+
+## Current successor status — 30 November 2026
+
+**PR #43 head before this evidence-record update:** `d675868d5ea654a77871f79a3496a8d119149d7a`. This merge commit incorporates Agent 003's test-only PR #44, which adds a foreign-loopback/mismatched-sentinel regression for `preflight_matrix.sh`. The test supplies a fake `psql` response with no matching sentinel and fake `createdb`/`dropdb` executables that fail if reached; the test asserts the database-identity guard rejects the target first.
+
+PR #44 exact-head CI completed successfully on `d5237f50bcde577abc94a1ae4326ff566eb4fe5a`:
+- AiOS CI run `46296447406`: SUCCESS, 4/4 jobs.
+- Recovery crypto run `46296447273`: SUCCESS.
+- ET27 delete protection run `46296447361`: SUCCESS.
+- ET27 seal guard run `46296447383`: SUCCESS.
+
+These runs validate PR #44's child head `d5237f5...`, not the subsequent merge commit or the final PR #43 head. No artifact ZIPs for these four runs have yet been independently downloaded and re-hashed by Agent 004; do not represent run metadata as independent archive verification.
+
+The current PR #43 branch has incorporated the test-only change through merge commit `d675868d5ea654a77871f79a3496a8d119149d7a`. The four required workflows must complete again on the final PR #43 head after this document update. Agent 003 must then review that exact final head and issue a fresh written disposition.
+
+**Gate remains:** PR #43 OPEN/UNMERGED, stacked on PR #42; Release Hold ACTIVE. Production export, transfer, decryption, isolated production restore, hosted migration, deployment and production configuration mutation remain NOT AUTHORIZED / NOT STARTED. The sentinel is an accidental-target safeguard, not cryptographic attestation against a privileged operator able to seed a matching database row.
